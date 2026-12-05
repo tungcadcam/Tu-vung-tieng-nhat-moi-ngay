@@ -1,2 +1,306 @@
-# Tu-vung-tieng-nhat-moi-ngay
-kanji tu vung tieng nhat
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Flashcard Kanji</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f2f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: #1c1e21;
+    }
+    .header {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+    .counter {
+      font-size: 14px;
+      color: #7f8c8d;
+      margin-top: 4px;
+    }
+    /* Vùng chứa thẻ 3D */
+    .scene {
+      width: 100%;
+      max-width: 340px;
+      height: 360px;
+      perspective: 1000px;
+      margin-bottom: 25px;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .card-face-back {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      border: 2px solid #3498db;
+    }
+    .kanji {
+      font-size: 84px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    .hint {
+      font-size: 13px;
+      color: #95a5a6;
+      position: absolute;
+      bottom: 20px;
+    }
+    .hiragana {
+      font-size: 28px;
+      color: #e74c3c;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .hanviet {
+      font-size: 18px;
+      font-weight: 700;
+      color: #3498db;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .meaning {
+      font-size: 22px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 16px;
+    }
+    .example {
+      font-size: 15px;
+      color: #555;
+      background: #f8f9fa;
+      padding: 10px 14px;
+      border-radius: 12px;
+      width: 100%;
+      line-height: 1.4;
+    }
+    /* Khu vực nút bấm */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    .btn-speak {
+      background-color: #e8f4fd;
+      color: #2980b9;
+      grid-column: span 2; /* Nút đọc chiếm trọn 1 hàng trên */
+    }
+    .btn-flip {
+      background-color: #2c3e50;
+      color: #ffffff;
+    }
+    .btn-random {
+      background-color: #27ae60;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Học Kanji Mini</h1>
+    <div class="counter" id="counter">Từ 1 / 5</div>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="flashcard" onclick="flipCard()">
+      <!-- Mặt trước -->
+      <div class="card-face card-face-front">
+        <div class="kanji" id="kanji-text">食べる</div>
+        <div class="hint">Chạm vào thẻ để lật</div>
+      </div>
+      <!-- Mặt sau -->
+      <div class="card-face card-face-back">
+        <div class="hiragana" id="hira-text">たべる</div>
+        <div class="hanviet" id="hanviet-text">THỰC</div>
+        <div class="meaning" id="meaning-text">Ăn</div>
+        <div class="example" id="example-text">毎日ご飯を食べます。<br>(Mỗi ngày tôi đều ăn cơm.)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-speak" onclick="speakJapanese()">🔊 Đọc phát âm</button>
+    <button class="btn-flip" onclick="flipCard()">🔄 Lật thẻ</button>
+    <button class="btn-random" onclick="nextRandomCard()">🔀 Từ ngẫu nhiên</button>
+  </div>
+
+  <script>
+    // 1. DANH SÁCH TỪ VỰNG (Bạn có thể tự thêm từ mới vào đây theo cấu trúc bên dưới)
+    const vocabList = [
+      {
+        kanji: "食べる",
+        hiragana: "たべる",
+        hanviet: "THỰC",
+        meaning: "Ăn",
+        example: "毎日ご飯を食べます。\n(Mỗi ngày tôi đều ăn cơm.)"
+      },
+      {
+        kanji: "飲む",
+        hiragana: "のむ",
+        hanviet: "ẨM",
+        meaning: "Uống",
+        example: "水を飲みます。\n(Tôi uống nước.)"
+      },
+      {
+        kanji: "行く",
+        hiragana: "いく",
+        hanviet: "HÀNH",
+        meaning: "Đi",
+        example: "学校に行きます。\n(Tôi đi đến trường.)"
+      },
+      {
+        kanji: "見る",
+        hiragana: "みる",
+        hanviet: "KIẾN",
+        meaning: "Xem, nhìn",
+        example: "テレビを見ます。\n(Tôi xem tivi.)"
+      },
+      {
+        kanji: "勉強",
+        hiragana: "べんきょう",
+        hanviet: "MIỄN CƯỜNG",
+        meaning: "Học tập",
+        example: "日本語を勉強します。\n(Tôi học tiếng Nhật.)"
+      },
+      {
+        kanji: "時間",
+        hiragana: "じかん",
+        hanviet: "THỜI GIAN",
+        meaning: "Thời gian, tiếng đồng hồ",
+        example: "時間がありません。\n(Tôi không có thời gian.)"
+      }
+    ];
+
+    let currentIndex = 0;
+    const cardElement = document.getElementById('flashcard');
+
+    // Hiển thị dữ liệu lên thẻ
+    function renderCard(index) {
+      const item = vocabList[index];
+      document.getElementById('kanji-text').innerText = item.kanji;
+      document.getElementById('hira-text').innerText = item.hiragana;
+      document.getElementById('hanviet-text').innerText = item.hanviet;
+      document.getElementById('meaning-text').innerText = item.meaning;
+      document.getElementById('example-text').innerText = item.example;
+      document.getElementById('counter').innerText = `Từ ${index + 1} / ${vocabList.length}`;
+    }
+
+    // Lật thẻ
+    function flipCard() {
+      cardElement.classList.toggle('is-flipped');
+    }
+
+    // Đọc phát âm tiếng Nhật (Tương thích tốt với Safari iOS)
+    function speakJapanese() {
+      // Hủy âm thanh đang đọc dở (nếu có)
+      window.speechSynthesis.cancel();
+
+      const item = vocabList[currentIndex];
+      // Đọc phần Hiragana để đảm bảo giọng đọc chuẩn xác nhất, hoặc đọc Kanji
+      const utterance = new SpeechSynthesisUtterance(item.hiragana);
+      utterance.lang = 'ja-JP';
+      utterance.rate = 0.9; // Tốc độ đọc hơi chậm một chút cho dễ nghe
+
+      // Tìm giọng tiếng Nhật trên thiết bị (Kyoko hoặc Otoya trên iOS)
+      const voices = window.speechSynthesis.getVoices();
+      const jpVoice = voices.find(voice => voice.lang === 'ja-JP' || voice.lang === 'ja_JP');
+      if (jpVoice) {
+        utterance.voice = jpVoice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Chuyển từ ngẫu nhiên (không trùng với từ hiện tại)
+    function nextRandomCard() {
+      if (vocabList.length <= 1) return;
+
+      // Úp thẻ lại mặt trước trước khi đổi từ
+      if (cardElement.classList.contains('is-flipped')) {
+        cardElement.classList.remove('is-flipped');
+        setTimeout(pickNewWord, 250); // Đợi thẻ úp lại nửa vòng rồi mới đổi chữ
+      } else {
+        pickNewWord();
+      }
+    }
+
+    function pickNewWord() {
+      let newIndex;
+      do {
+        newIndex = Math.floor(Math.random() * vocabList.length);
+      } while (newIndex === currentIndex);
+
+      currentIndex = newIndex;
+      renderCard(currentIndex);
+    }
+
+    // Khởi tạo thẻ đầu tiên và kích hoạt danh sách giọng đọc cho iOS
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    renderCard(currentIndex);
+  </script>
+</body>
+</html>
