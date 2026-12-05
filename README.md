@@ -243,7 +243,7 @@
         kanji: "跪け",
         hiragana: "ひざまずけ",
         hanviet: "QUỴ",
-        meaning: "Quỳ xuống",
+        meaning: "Quỳxuống",
         example: "今すぐそこに跪け！。\n(Quỳ xuống đó ngay lập tức!.)"
       }
     ];
